@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmpowerHer — Jobs &amp; Skills for Women</title>
+  <style>
+/* ── Custom Properties ─────────────────────────────────────────── */
+:root {
+  --color-primary: #7c3aed;
+  --color-primary-light: #ede9fe;
+  --color-primary-dark: #5b21b6;
+  --color-accent: #ec4899;
+  --color-bg: #f9fafb;
+  --color-surface: #ffffff;
+  --color-text: #111827;
+  --color-text-muted: #6b7280;
+  --color-border: #e5e7eb;
+  --color-saved: #f59e0b;
+  --radius: 12px;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --nav-height: 64px;
+  --transition: 0.2s ease;
+}
+/* ── Reset ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--color-bg); color: var(--color-text); line-height: 1.5; }
+button { cursor: pointer; border: none; background: none; font: inherit; }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; }
+
+/* ── Layout ────────────────────────────────────────────────────── */
+main { padding-bottom: calc(var(--nav-height) + 16px); min-height: 100vh; }
+.section { display: none; opacity: 0; padding: 16px; transition: opacity var(--transition); }
+.section.active { display: block; opacity: 1; }
+
+/* ── NavBar ────────────────────────────────────────────────────── */
+#navbar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  display: flex; height: var(--nav-height);
+  background: var(--color-surface); border-top: 1px solid var(--color-border);
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+}
+#navbar button {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; font-size: 0.7rem; font-weight: 500; color: var(--color-text-muted);
+  min-height: 44px; transition: color var(--transition);
+}
+#navbar button::before { font-size: 1.3rem; }
+#navbar button[data-section="home"]::before   { content: '🏠'; }
+#navbar button[data-section="jobs"]::before   { content: '💼'; }
+#navbar button[data-section="skills"]::before { content: '📚'; }
+#navbar button[data-section="saved"]::before  { content: '🔖'; }
+#navbar button.active { color: var(--color-primary); }
+#navbar button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+
+/* ── Section Header ────────────────────────────────────────────── */
+.section-header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.section-header h2 { font-size: 1.4rem; font-weight: 700; }
+.count { font-size: 0.8rem; color: var(--color-text-muted); }
+
+/* ── Hero ──────────────────────────────────────────────────────── */
+.hero {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  color: #fff; border-radius: var(--radius); padding: 28px 20px; margin-bottom: 24px;
+}
+.hero h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
+.hero p  { font-size: 0.95rem; opacity: 0.9; }
+
+/* ── Featured Row ──────────────────────────────────────────────── */
+.featured-section { margin-bottom: 24px; }
+.featured-section h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; }
+.featured-row {
+  display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px;
+  scrollbar-width: none;
+}
+.featured-row::-webkit-scrollbar { display: none; }
+.featured-row .card { min-width: 220px; flex-shrink: 0; }
+/* ── Card ──────────────────────────────────────────────────────── */
+.card {
+  background: var(--color-surface); border-radius: var(--radius);
+  padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--color-border);
+  position: relative; cursor: pointer; transition: box-shadow var(--transition), transform var(--transition);
+}
+.card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); transform: translateY(-2px); }
+.card-list { display: grid; gap: 12px; }
+.card-title { font-size: 1rem; font-weight: 600; margin-bottom: 4px; padding-right: 36px; }
+.card-secondary { font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 2px; }
+.card-tertiary  { font-size: 0.8rem;  color: var(--color-text-muted); margin-bottom: 8px; }
+
+/* ── Badge ─────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 2px 8px;
+  border-radius: 999px; background: var(--color-primary-light); color: var(--color-primary-dark);
+}
+.badge-remote    { background: #d1fae5; color: #065f46; }
+.badge-full-time { background: #dbeafe; color: #1e40af; }
+.badge-part-time { background: #fef3c7; color: #92400e; }
+.badge-technology { background: #ede9fe; color: #5b21b6; }
+.badge-business   { background: #dbeafe; color: #1e40af; }
+.badge-healthcare { background: #d1fae5; color: #065f46; }
+.badge-creative   { background: #fce7f3; color: #9d174d; }
+.badge-other      { background: #f3f4f6; color: #374151; }
+
+/* ── Bookmark Button ───────────────────────────────────────────── */
+.bookmark-btn {
+  position: absolute; top: 12px; right: 12px;
+  font-size: 1.2rem; color: var(--color-text-muted); line-height: 1;
+  min-width: 32px; min-height: 32px; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; transition: color var(--transition), background var(--transition);
+}
+.bookmark-btn:hover  { background: var(--color-primary-light); color: var(--color-primary); }
+.bookmark-btn.saved  { color: var(--color-saved); }
+.bookmark-btn:focus-visible { outline: 2px solid var(--color-primary); }
+
+/* ── Search & Filter ───────────────────────────────────────────── */
+.search-filter { margin-bottom: 16px; }
+.search-input {
+  width: 100%; padding: 10px 14px; border: 1.5px solid var(--color-border);
+  border-radius: var(--radius); font-size: 0.95rem; background: var(--color-surface);
+  color: var(--color-text); margin-bottom: 10px; transition: border-color var(--transition);
+}
+.search-input:focus { outline: none; border-color: var(--color-primary); }
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-btn {
+  padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+  border: 1.5px solid var(--color-border); color: var(--color-text-muted);
+  background: var(--color-surface); min-height: 34px; transition: all var(--transition);
+}
+.filter-btn:hover  { border-color: var(--color-primary); color: var(--color-primary); }
+.filter-btn.active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.filter-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* ── Empty State ───────────────────────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 48px 24px; color: var(--color-text-muted);
+}
+.empty-state p { font-size: 0.95rem; }
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+/* ── Detail View ───────────────────────────────────────────────── */
+#detail-view {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--color-surface); overflow-y: auto;
+  transform: translateY(100%); transition: transform 0.3s ease;
+}
+#detail-view[hidden] { display: none; }
+#detail-view.open { transform: translateY(0); display: block; }
+.detail-inner { padding: 20px; max-width: 680px; margin: 0 auto; }
+.detail-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px;
+}
+.detail-close {
+  font-size: 1.2rem; color: var(--color-text-muted); min-width: 44px; min-height: 44px;
+  display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  transition: background var(--transition);
+}
+.detail-close:hover { background: var(--color-border); }
+.detail-close:focus-visible { outline: 2px solid var(--color-primary); }
+.detail-bookmark { position: static; font-size: 1.5rem; }
+#detail-view h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; }
+.detail-company { font-size: 1rem; color: var(--color-text-muted); margin-bottom: 12px; }
+.detail-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.detail-section { margin-bottom: 20px; }
+.detail-section h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; color: var(--color-primary-dark); }
+.detail-section p  { font-size: 0.9rem; color: var(--color-text-muted); line-height: 1.6; }
+.btn-primary {
+  display: block; width: 100%; padding: 14px; text-align: center;
+  background: var(--color-primary); color: #fff; border-radius: var(--radius);
+  font-size: 1rem; font-weight: 700; margin-top: 24px;
+  transition: background var(--transition);
+}
+.btn-primary:hover { background: var(--color-primary-dark); }
+.btn-primary:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: 2px; }
+
+/* ── Saved Section ─────────────────────────────────────────────── */
+.saved-group { margin-bottom: 28px; }
+.saved-group h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; color: var(--color-primary-dark); }
+
+/* ── Applied Job Card ──────────────────────────────────────────── */
+.applied-card {
+  background: var(--color-surface); border-radius: var(--radius);
+  padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--color-border);
+  position: relative;
+}
+.applied-card-status {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.72rem; font-weight: 700; padding: 3px 10px;
+  border-radius: 999px; background: #d1fae5; color: #065f46;
+  margin-bottom: 10px;
+}
+.applied-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 2px; }
+.applied-card .ac-company { font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 8px; }
+.applied-card .ac-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px;
+  font-size: 0.8rem; margin-bottom: 10px;
+}
+.applied-card .ac-grid dt { color: var(--color-text-muted); font-weight: 500; }
+.applied-card .ac-grid dd { color: var(--color-text); font-weight: 600; word-break: break-word; }
+.applied-card .ac-dates {
+  display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.78rem;
+  padding-top: 10px; border-top: 1px solid var(--color-border); margin-top: 4px;
+}
+.applied-card .ac-dates span { color: var(--color-text-muted); }
+.applied-card .ac-dates strong { color: var(--color-primary-dark); }
+
+/* ── Apply Modal ───────────────────────────────────────────────── */
+#apply-modal {
+  position: fixed; inset: 0; z-index: 300;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0,0,0,0.5);
+  opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+}
+#apply-modal.open { opacity: 1; pointer-events: all; }
+.apply-sheet {
+  background: var(--color-surface); width: 100%; max-width: 640px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  max-height: 92vh; overflow-y: auto;
+  transform: translateY(100%); transition: transform 0.3s ease;
+  padding: 24px 20px 32px;
+}
+#apply-modal.open .apply-sheet { transform: translateY(0); }
+.apply-sheet-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 16px;
+}
+.apply-sheet-header h2 { font-size: 1.2rem; font-weight: 800; }
+.apply-close {
+  font-size: 1.2rem; color: var(--color-text-muted); min-width: 44px; min-height: 44px;
+  display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  transition: background var(--transition); flex-shrink: 0;
+}
+.apply-close:hover { background: var(--color-border); }
+.apply-close:focus-visible { outline: 2px solid var(--color-primary); }
+/* job summary strip inside modal */
+.apply-job-summary {
+  background: var(--color-primary-light); border-radius: 8px;
+  padding: 12px 14px; margin-bottom: 20px; font-size: 0.85rem;
+}
+.apply-job-summary strong { display: block; font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; }
+.apply-job-summary span { color: var(--color-text-muted); margin-right: 12px; }
+/* form fields */
+.apply-form { display: flex; flex-direction: column; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group label { font-size: 0.82rem; font-weight: 600; color: var(--color-text); }
+.form-group input, .form-group textarea, .form-group select {
+  padding: 10px 12px; border: 1.5px solid var(--color-border);
+  border-radius: 8px; font-size: 0.9rem; font-family: inherit;
+  background: var(--color-surface); color: var(--color-text);
+  transition: border-color var(--transition);
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+  outline: none; border-color: var(--color-primary);
+}
+.form-group input.error, .form-group textarea.error, .form-group select.error {
+  border-color: #ef4444;
+}
+.form-error { font-size: 0.78rem; color: #ef4444; min-height: 1em; }
+.form-group textarea { resize: vertical; min-height: 72px; }
+/* success state */
+.apply-success {
+  text-align: center; padding: 32px 16px;
+}
+.apply-success .success-icon { font-size: 3rem; margin-bottom: 12px; }
+.apply-success h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; color: var(--color-primary-dark); }
+.apply-success p { font-size: 0.9rem; color: var(--color-text-muted); }
+@media (min-width: 768px) {
+  #apply-modal { align-items: center; }
+  .apply-sheet { border-radius: var(--radius); max-height: 88vh; }
+}
+
+/* ── Desktop ───────────────────────────────────────────────────── */
+@media (min-width: 768px) {
+  body { padding-top: var(--nav-height); }
+  main { padding-bottom: 32px; max-width: 960px; margin: 0 auto; }
+  #navbar {
+    top: 0; bottom: auto; border-top: none; border-bottom: 1px solid var(--color-border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  #navbar button { flex-direction: row; gap: 6px; font-size: 0.9rem; }
+  .section { padding: 24px; }
+  .card-list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .featured-row .card { min-width: 260px; }
+}
+  </style>
+</head>
+<body>
+
+  <nav id="navbar" aria-label="Main navigation">
+    <button data-section="home" aria-label="Home">Home</button>
+    <button data-section="jobs" aria-label="Jobs">Jobs</button>
+    <button data-section="skills" aria-label="Skills">Skills</button>
+    <button data-section="saved" aria-label="Saved">Saved</button>
+  </nav>
+
+  <main>
+    <section id="section-home" class="section" aria-label="Home"></section>
+    <section id="section-jobs" class="section" aria-label="Jobs"></section>
+    <section id="section-skills" class="section" aria-label="Skills"></section>
+    <section id="section-saved" class="section" aria-label="Saved"></section>
+  </main>
+
+  <div id="detail-view" aria-modal="true" role="dialog" aria-label="Item detail" hidden></div>
+
+  <div id="apply-modal" aria-modal="true" role="dialog" aria-label="Apply for job">
+    <div class="apply-sheet"></div>
+  </div>
+
+  <script>
+    const App = (() => {
+
+      // ── Data ──────────────────────────────────────────────────────────────
+      const Data = {
+        jobs: [
+          {
+            id: 'job-001',
+            title: 'Frontend Developer',
+            company: 'Brightwave Tech',
+            location: 'San Francisco, CA',
+            type: 'Full-time',
+            description: 'Build and maintain responsive web interfaces using modern JavaScript frameworks. Collaborate with designers and backend engineers to deliver polished user experiences.',
+            requirements: 'Proficiency in HTML, CSS, and JavaScript. Experience with React or Vue. Familiarity with Git and agile workflows.',
+            featured: true
+          },
+          {
+            id: 'job-002',
+            title: 'Registered Nurse – ICU',
+            company: 'Mercy General Hospital',
+            location: 'Chicago, IL',
+            type: 'Full-time',
+            description: 'Provide critical care nursing in a fast-paced ICU environment. Assess patient conditions, administer medications, and coordinate with multidisciplinary teams.',
+            requirements: 'Active RN license. BSN preferred. Minimum 2 years ICU experience. BLS and ACLS certifications required.',
+            featured: false
+          },
+          {
+            id: 'job-003',
+            title: 'UX Designer',
+            company: 'Pixel & Co.',
+            location: 'Remote',
+            type: 'Remote',
+            description: 'Design intuitive digital products from wireframes to high-fidelity prototypes. Conduct user research and usability testing to inform design decisions.',
+            requirements: 'Portfolio demonstrating UX process. Proficiency in Figma. Experience with user research methods. Strong communication skills.',
+            featured: true
+          },
+          {
+            id: 'job-004',
+            title: 'Financial Analyst',
+            company: 'Apex Capital Group',
+            location: 'New York, NY',
+            type: 'Full-time',
+            description: 'Analyze financial data, build models, and prepare reports to support investment decisions. Work closely with portfolio managers and senior analysts.',
+            requirements: 'Bachelor\'s degree in Finance or Accounting. Proficiency in Excel and financial modeling. CFA candidate preferred.',
+            featured: false
+          },
+          {
+            id: 'job-005',
+            title: 'Elementary School Teacher',
+            company: 'Sunrise Academy',
+            location: 'Austin, TX',
+            type: 'Full-time',
+            description: 'Deliver engaging curriculum for grades 3–5. Foster a positive classroom environment and communicate regularly with parents and school staff.',
+            requirements: 'Valid state teaching license. Bachelor\'s in Education or related field. Experience with differentiated instruction.',
+            featured: false
+          },
+          {
+            id: 'job-006',
+            title: 'Data Analyst',
+            company: 'Insightful Analytics',
+            location: 'Remote',
+            type: 'Remote',
+            description: 'Transform raw data into actionable insights using SQL, Python, and visualization tools. Present findings to stakeholders across the business.',
+            requirements: 'Strong SQL skills. Experience with Python or R. Familiarity with Tableau or Power BI. Attention to detail.',
+            featured: true
+          },
+          {
+            id: 'job-007',
+            title: 'Graphic Designer',
+            company: 'Studio Bloom',
+            location: 'Los Angeles, CA',
+            type: 'Part-time',
+            description: 'Create visual assets for brand campaigns, social media, and print. Collaborate with the marketing team to maintain consistent brand identity.',
+            requirements: 'Proficiency in Adobe Creative Suite. Strong portfolio. Ability to manage multiple projects and meet deadlines.',
+            featured: false
+          },
+          {
+            id: 'job-008',
+            title: 'HR Coordinator',
+            company: 'Nexus Solutions',
+            location: 'Seattle, WA',
+            type: 'Full-time',
+            description: 'Support recruitment, onboarding, and employee relations processes. Maintain HR records and assist with policy implementation.',
+            requirements: 'Bachelor\'s degree in HR or Business. 1–2 years HR experience. Strong organizational and interpersonal skills.',
+            featured: false
+          },
+          {
+            id: 'job-009',
+            title: 'Content Writer',
+            company: 'WordCraft Media',
+            location: 'Remote',
+            type: 'Part-time',
+            description: 'Write SEO-optimized blog posts, articles, and web copy across a variety of industries. Meet editorial deadlines and adapt tone to different brand voices.',
+            requirements: 'Excellent written English. Experience with SEO best practices. Ability to research and write on diverse topics.',
+            featured: false
+          },
+          {
+            id: 'job-010',
+            title: 'Pharmacy Technician',
+            company: 'HealthFirst Pharmacy',
+            location: 'Denver, CO',
+            type: 'Part-time',
+            description: 'Assist pharmacists in dispensing medications, managing inventory, and providing customer service in a retail pharmacy setting.',
+            requirements: 'Pharmacy Technician certification (CPhT). Strong attention to detail. Customer service experience preferred.',
+            featured: false
+          },
+          {
+            id: 'job-011',
+            title: 'Product Manager',
+            company: 'LaunchPad Software',
+            location: 'Boston, MA',
+            type: 'Full-time',
+            description: 'Own the product roadmap for a SaaS platform. Gather requirements, prioritize features, and work cross-functionally to ship high-quality releases.',
+            requirements: '3+ years product management experience. Strong analytical and communication skills. Technical background a plus.',
+            featured: true
+          }
+        ],
+        courses: [
+          {
+            id: 'course-001',
+            title: 'Python for Data Science',
+            provider: 'Coursera',
+            category: 'Technology',
+            duration: '8 weeks',
+            description: 'Learn Python programming fundamentals and apply them to data analysis, visualization, and machine learning basics using pandas, NumPy, and Matplotlib.',
+            enrollUrl: '#',
+            featured: true
+          },
+          {
+            id: 'course-002',
+            title: 'Project Management Professional (PMP) Prep',
+            provider: 'LinkedIn Learning',
+            category: 'Business',
+            duration: '10 weeks',
+            description: 'Comprehensive preparation for the PMP certification exam. Covers project lifecycle, risk management, stakeholder communication, and agile methodologies.',
+            enrollUrl: '#',
+            featured: false
+          },
+          {
+            id: 'course-003',
+            title: 'Medical Coding & Billing Fundamentals',
+            provider: 'AAPC Online',
+            category: 'Healthcare',
+            duration: '12 weeks',
+            description: 'Master ICD-10, CPT, and HCPCS coding systems. Learn insurance billing workflows and compliance requirements for healthcare settings.',
+            enrollUrl: '#',
+            featured: false
+          },
+          {
+            id: 'course-004',
+            title: 'Adobe Illustrator: From Beginner to Pro',
+            provider: 'Skillshare',
+            category: 'Creative',
+            duration: '6 weeks',
+            description: 'Build confidence with vector illustration, typography, and logo design. Complete hands-on projects that build a professional design portfolio.',
+            enrollUrl: '#',
+            featured: true
+          },
+          {
+            id: 'course-005',
+            title: 'Public Speaking & Presentation Skills',
+            provider: 'edX',
+            category: 'Other',
+            duration: '4 weeks',
+            description: 'Develop confidence and clarity when presenting to audiences of any size. Practice storytelling, slide design, and handling Q&A sessions.',
+            enrollUrl: '#',
+            featured: false
+          },
+          {
+            id: 'course-006',
+            title: 'Full-Stack Web Development Bootcamp',
+            provider: 'Udemy',
+            category: 'Technology',
+            duration: '16 weeks',
+            description: 'Go from zero to job-ready developer. Covers HTML, CSS, JavaScript, Node.js, React, and databases with real-world project experience.',
+            enrollUrl: '#',
+            featured: true
+          },
+          {
+            id: 'course-007',
+            title: 'Financial Literacy for Women',
+            provider: 'Khan Academy',
+            category: 'Business',
+            duration: '3 weeks',
+            description: 'Understand budgeting, investing, retirement planning, and credit management. Build a strong financial foundation for personal and professional life.',
+            enrollUrl: '#',
+            featured: false
+          },
+          {
+            id: 'course-008',
+            title: 'Mental Health First Aid',
+            provider: 'MHFA International',
+            category: 'Healthcare',
+            duration: '2 weeks',
+            description: 'Learn to recognize signs of mental health crises and provide initial support. Ideal for educators, managers, and community leaders.',
+            enrollUrl: '#',
+            featured: false
+          },
+          {
+            id: 'course-009',
+            title: 'Digital Photography & Photo Editing',
+            provider: 'Skillshare',
+            category: 'Creative',
+            duration: '5 weeks',
+            description: 'Master camera settings, composition techniques, and post-processing in Lightroom and Photoshop. Build a compelling photography portfolio.',
+            enrollUrl: '#',
+            featured: false
+          },
+          {
+            id: 'course-010',
+            title: 'Negotiation Skills for the Workplace',
+            provider: 'Coursera',
+            category: 'Other',
+            duration: '4 weeks',
+            description: 'Learn evidence-based negotiation strategies for salary discussions, conflict resolution, and business deals. Practice through real-world simulations.',
+            enrollUrl: '#',
+            featured: true
+          },
+          {
+            id: 'course-011',
+            title: 'Cybersecurity Essentials',
+            provider: 'Cisco Networking Academy',
+            category: 'Technology',
+            duration: '7 weeks',
+            description: 'Explore core cybersecurity concepts including network security, threat detection, and ethical hacking fundamentals. No prior experience required.',
+            enrollUrl: '#',
+            featured: false
+          }
+        ]
+      };
+
+      // ── State ─────────────────────────────────────────────────────────────
+      const State = {
+        activeSection: 'home',
+        jobSearch: '',
+        courseSearch: '',
+        jobFilter: 'All',
+        courseFilter: 'All',
+        detailItem: null,
+        detailType: null,
+        saved: {
+          jobs: new Set(),
+          courses: new Set()
+        }
+      };
+
+      // ── Storage ───────────────────────────────────────────────────────────
+      const Storage = {
+        KEY: 'wjsa_saved',
+
+        load() {
+          try {
+            const raw = localStorage.getItem(this.KEY);
+            if (!raw) return { jobs: [], courses: [] };
+            return JSON.parse(raw);
+          } catch {
+            return { jobs: [], courses: [] };
+          }
+        },
+
+        save(saved) {
+          try {
+            localStorage.setItem(this.KEY, JSON.stringify({
+              jobs: [...saved.jobs],
+              courses: [...saved.courses]
+            }));
+          } catch {
+            // localStorage unavailable — continue with in-memory state only
+          }
+        }
+      };
+
+      // ── Apply ─────────────────────────────────────────────────────────────
+      const Apply = {
+        STORAGE_KEY: 'wjsa_applications',
+
+        // Load all stored applications
+        loadAll() {
+          try {
+            return JSON.parse(localStorage.getItem(this.STORAGE_KEY) || '[]');
+          } catch { return []; }
+        },
+
+        // Persist a new application entry
+        store(entry) {
+          try {
+            const all = this.loadAll();
+            all.push(entry);
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(all));
+          } catch { /* storage unavailable */ }
+        },
+
+        // Check if already applied to a job
+        hasApplied(jobId) {
+          return this.loadAll().some(a => a.jobId === jobId);
+        },
+
+        // Validate form fields; returns object { valid, errors }
+        validate(fields) {
+          const errors = {};
+          if (!fields.name.trim()) errors.name = 'Full name is required.';
+          if (!fields.email.trim()) {
+            errors.email = 'Email is required.';
+          } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.trim())) {
+            errors.email = 'Enter a valid email address.';
+          }
+          if (!fields.phone.trim()) {
+            errors.phone = 'Phone number is required.';
+          } else if (!/^\+?[\d\s\-().]{7,20}$/.test(fields.phone.trim())) {
+            errors.phone = 'Enter a valid phone number.';
+          }
+          if (!fields.qualification.trim()) errors.qualification = 'Qualification is required.';
+          if (!fields.skills.trim()) errors.skills = 'Please list at least one skill.';
+          if (!fields.location.trim()) errors.location = 'Preferred location is required.';
+          if (!fields.startDate) errors.startDate = 'Start date is required.';
+          if (!fields.endDate) errors.endDate = 'End date is required.';
+          if (fields.startDate && fields.endDate && fields.endDate < fields.startDate)
+            errors.endDate = 'End date must be after start date.';
+          return { valid: Object.keys(errors).length === 0, errors };
+        },
+
+        // Open the apply modal for a given job
+        open(job) {
+          const modal = document.getElementById('apply-modal');
+          const sheet = modal.querySelector('.apply-sheet');
+
+          // ── Duplicate check ──────────────────────────────────────────────
+          if (Apply.hasApplied(job.id)) {
+            sheet.innerHTML = `
+<div class="apply-sheet-header">
+  <h2>Already Applied</h2>
+  <button class="apply-close" aria-label="Close">✕</button>
+</div>
+<div class="apply-success">
+  <div class="success-icon">ℹ️</div>
+  <h3>You've already applied!</h3>
+  <p>You submitted an application for <strong>${job.title}</strong> at <strong>${job.company}</strong> previously.</p>
+  <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
+    <button class="btn-primary" id="apply-done-btn" style="flex:1">Close</button>
+    <button class="btn-primary" id="apply-view-saved-btn" style="flex:1;background:var(--color-primary-dark)">View Saved →</button>
+  </div>
+</div>`;
+            sheet.querySelector('.apply-close').addEventListener('click', () => Apply.close());
+            sheet.querySelector('#apply-done-btn').addEventListener('click', () => Apply.close());
+            sheet.querySelector('#apply-view-saved-btn').addEventListener('click', () => { Apply.close(); Nav.closeDetail(); Nav.goTo('saved'); });
+            requestAnimationFrame(() => modal.classList.add('open'));
+            document.body.style.overflow = 'hidden';
+            return;
+          }
+
+          sheet.innerHTML = `
+<div class="apply-sheet-header">
+  <h2>Apply for this Job</h2>
+  <button class="apply-close" aria-label="Close application form">✕</button>
+</div>
+<div class="apply-job-summary">
+  <strong>${job.title}</strong>
+  <span>🏢 ${job.company}</span>
+  <span>📍 ${job.location}</span>
+  <span class="badge badge-${job.type.toLowerCase().replace(' ','-')}">${job.type}</span>
+  <div style="margin-top:6px;font-size:0.8rem;color:var(--color-text-muted)"><strong style="color:var(--color-text)">Requirements:</strong> ${job.requirements}</div>
+</div>
+<form class="apply-form" id="apply-form" novalidate>
+  <div class="form-group">
+    <label for="apply-name">Full Name <span aria-hidden="true">*</span></label>
+    <input type="text" id="apply-name" name="name" placeholder="Jane Doe" autocomplete="name" />
+    <span class="form-error" id="err-name"></span>
+  </div>
+  <div class="form-group">
+    <label for="apply-email">Email Address <span aria-hidden="true">*</span></label>
+    <input type="email" id="apply-email" name="email" placeholder="jane@example.com" autocomplete="email" />
+    <span class="form-error" id="err-email"></span>
+  </div>
+  <div class="form-group">
+    <label for="apply-phone">Phone Number <span aria-hidden="true">*</span></label>
+    <input type="tel" id="apply-phone" name="phone" placeholder="+1 555 000 0000" autocomplete="tel" />
+    <span class="form-error" id="err-phone"></span>
+  </div>
+  <div class="form-group">
+    <label for="apply-qualification">Highest Qualification <span aria-hidden="true">*</span></label>
+    <select id="apply-qualification" name="qualification">
+      <option value="">Select qualification…</option>
+      <option>High School Diploma</option>
+      <option>Associate Degree</option>
+      <option>Bachelor's Degree</option>
+      <option>Master's Degree</option>
+      <option>Doctorate / PhD</option>
+      <option>Professional Certification</option>
+      <option>Other</option>
+    </select>
+    <span class="form-error" id="err-qualification"></span>
+  </div>
+  <div class="form-group">
+    <label for="apply-skills">Relevant Skills <span aria-hidden="true">*</span></label>
+    <textarea id="apply-skills" name="skills" placeholder="e.g. JavaScript, Project Management, Communication…"></textarea>
+    <span class="form-error" id="err-skills"></span>
+  </div>
+  <div class="form-group">
+    <label for="apply-location">Preferred Location <span aria-hidden="true">*</span></label>
+    <input type="text" id="apply-location" name="location" placeholder="e.g. Remote, New York, NY" />
+    <span class="form-error" id="err-location"></span>
+  </div>
+  <div class="form-group">
+    <label for="apply-startDate">Available From (Start Date) <span aria-hidden="true">*</span></label>
+    <input type="date" id="apply-startDate" name="startDate" />
+    <span class="form-error" id="err-startDate"></span>
+  </div>
+  <div class="form-group">
+    <label for="apply-endDate">Available Until (End Date) <span aria-hidden="true">*</span></label>
+    <input type="date" id="apply-endDate" name="endDate" />
+    <span class="form-error" id="err-endDate"></span>
+  </div>
+  <button type="submit" class="btn-primary" style="margin-top:4px">Submit Application</button>
+</form>`;
+
+          // Close button
+          sheet.querySelector('.apply-close').addEventListener('click', () => Apply.close());
+
+          // Click outside sheet closes modal
+          modal.addEventListener('click', e => { if (e.target === modal) Apply.close(); });
+
+          // Form submit
+          sheet.querySelector('#apply-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const fields = {
+              name:          document.getElementById('apply-name').value,
+              email:         document.getElementById('apply-email').value,
+              phone:         document.getElementById('apply-phone').value,
+              qualification: document.getElementById('apply-qualification').value,
+              skills:        document.getElementById('apply-skills').value,
+              location:      document.getElementById('apply-location').value,
+              startDate:     document.getElementById('apply-startDate').value,
+              endDate:       document.getElementById('apply-endDate').value,
+            };
+            const { valid, errors } = Apply.validate(fields);
+
+            // Clear previous errors
+            ['name','email','phone','qualification','skills','location','startDate','endDate'].forEach(f => {
+              const el = document.getElementById('apply-' + f);
+              const err = document.getElementById('err-' + f);
+              if (el) el.classList.remove('error');
+              if (err) err.textContent = '';
+            });
+
+            if (!valid) {
+              Object.entries(errors).forEach(([f, msg]) => {
+                const el = document.getElementById('apply-' + f);
+                const err = document.getElementById('err-' + f);
+                if (el) el.classList.add('error');
+                if (err) err.textContent = msg;
+              });
+              const firstErr = Object.keys(errors)[0];
+              const firstEl = document.getElementById('apply-' + firstErr);
+              if (firstEl) firstEl.focus();
+              return;
+            }
+
+            // Store full application — job details + applicant details
+            Apply.store({
+              jobId:             job.id,
+              jobTitle:          job.title,
+              company:           job.company,
+              jobLocation:       job.location,
+              jobType:           job.type,
+              jobRequirements:   job.requirements,
+              appliedAt:         new Date().toISOString(),
+              name:              fields.name,
+              email:             fields.email,
+              phone:             fields.phone,
+              qualification:     fields.qualification,
+              skills:            fields.skills,
+              preferredLocation: fields.location,
+              startDate:         fields.startDate,
+              endDate:           fields.endDate,
+            });
+
+            // Auto-bookmark the applied job (no duplicate — Set ignores if already present)
+            State.saved.jobs.add(job.id);
+            Storage.save(State.saved);
+            // Sync bookmark button state across all cards in the DOM
+            document.querySelectorAll(`.bookmark-btn[data-id="${job.id}"]`).forEach(btn => {
+              btn.classList.add('saved');
+              btn.textContent = '★';
+              btn.setAttribute('aria-label', `Remove bookmark ${job.title}`);
+            });
+
+            // Show success
+            sheet.innerHTML = `
+<div class="apply-success">
+  <div class="success-icon">🎉</div>
+  <h3>Application Submitted!</h3>
+  <p>Great work, <strong>${fields.name.split(' ')[0]}</strong>! Your application for <strong>${job.title}</strong> at <strong>${job.company}</strong> has been received. We'll be in touch soon.</p>
+  <p style="margin-top:10px;font-size:0.85rem;color:var(--color-primary-dark)">🔖 This job has been saved to your <strong>Saved</strong> section.</p>
+  <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
+    <button class="btn-primary" id="apply-done-btn" style="flex:1">Done</button>
+    <button class="btn-primary" id="apply-view-saved-btn" style="flex:1;background:var(--color-primary-dark)">View Saved →</button>
+  </div>
+</div>`;
+            sheet.querySelector('#apply-done-btn').addEventListener('click', () => Apply.close());
+            sheet.querySelector('#apply-view-saved-btn').addEventListener('click', () => {
+              Apply.close();
+              Nav.closeDetail();
+              Nav.goTo('saved');
+            });
+          });
+
+          // Open with animation
+          requestAnimationFrame(() => modal.classList.add('open'));
+          document.body.style.overflow = 'hidden';
+        },
+
+        close() {
+          const modal = document.getElementById('apply-modal');
+          modal.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+      };
+
+      // ── Render ────────────────────────────────────────────────────────────
+      const Render = {
+        card(item, type) {
+          const isSaved = type === 'job'
+            ? State.saved.jobs.has(item.id)
+            : State.saved.courses.has(item.id);
+          const secondary = type === 'job' ? item.company : item.provider;
+          const tertiary  = type === 'job' ? item.location : item.category;
+          const badgeText = type === 'job' ? item.type : item.category;
+          const badgeClass = badgeText
+            ? 'badge badge-' + badgeText.toLowerCase().replace(' ', '-')
+            : 'badge';
+          return `<article class="card" data-id="${item.id}" data-type="${type}">
+  <h3 class="card-title">${item.title}</h3>
+  <p class="card-secondary">${secondary}</p>
+  <p class="card-tertiary">${tertiary}</p>
+  <span class="${badgeClass}">${badgeText}</span>
+  <button class="bookmark-btn ${isSaved ? 'saved' : ''}" data-id="${item.id}" data-type="${type}" aria-label="${isSaved ? 'Remove bookmark' : 'Bookmark'} ${item.title}">${isSaved ? '★' : '☆'}</button>
+</article>`;
+        },
+
+        cardList(items, type, containerId) {
+          const container = document.getElementById(containerId);
+          if (!container) return;
+          const countId = type === 'job' ? 'count-jobs' : 'count-skills';
+          const countEl = document.getElementById(countId);
+          if (items.length === 0) {
+            container.innerHTML = '<div class="empty-state"><p>No results found. Try a different search or filter.</p></div>';
+          } else {
+            container.innerHTML = items.map(i => Render.card(i, type)).join('');
+          }
+          if (countEl) {
+            const noun = type === 'job' ? 'job' : 'course';
+            countEl.textContent = `${items.length} ${noun}${items.length !== 1 ? 's' : ''}`;
+          }
+        },
+
+        detail(item, type) {
+          const isSaved = type === 'job'
+            ? State.saved.jobs.has(item.id)
+            : State.saved.courses.has(item.id);
+          const bookmarkLabel = `${isSaved ? 'Remove bookmark' : 'Bookmark'} ${item.title}`;
+          const bookmarkIcon  = isSaved ? '★' : '☆';
+          const bookmarkClass = `bookmark-btn detail-bookmark ${isSaved ? 'saved' : ''}`;
+
+          if (type === 'job') {
+            return `<div class="detail-inner">
+  <div class="detail-header">
+    <button class="detail-close" aria-label="Close detail view">✕</button>
+    <button class="${bookmarkClass}" data-id="${item.id}" data-type="${type}" aria-label="${bookmarkLabel}">${bookmarkIcon}</button>
+  </div>
+  <h2>${item.title}</h2>
+  <p class="detail-company">${item.company}</p>
+  <div class="detail-meta">
+    <span class="badge">📍 ${item.location}</span>
+    <span class="badge badge-type">${item.type}</span>
+  </div>
+  <section class="detail-section"><h3>About the Role</h3><p>${item.description}</p></section>
+  <section class="detail-section"><h3>Requirements</h3><p>${item.requirements}</p></section>
+  <button class="btn-primary apply-now-btn" data-id="${item.id}" aria-label="Apply for ${item.title}">Apply Now</button>
+</div>`;
+          } else {
+            return `<div class="detail-inner">
+  <div class="detail-header">
+    <button class="detail-close" aria-label="Close detail view">✕</button>
+    <button class="${bookmarkClass}" data-id="${item.id}" data-type="${type}" aria-label="${bookmarkLabel}">${bookmarkIcon}</button>
+  </div>
+  <h2>${item.title}</h2>
+  <p class="detail-company">${item.provider}</p>
+  <div class="detail-meta">
+    <span class="badge">${item.category}</span>
+    <span class="badge badge-duration">⏱ ${item.duration}</span>
+  </div>
+  <section class="detail-section"><h3>About this Course</h3><p>${item.description}</p></section>
+  <a href="${item.enrollUrl}" class="btn-primary">Enroll Now</a>
+</div>`;
+          }
+        },
+
+        savedSection() {
+          const applications = Apply.loadAll();
+          const savedCourses = Data.courses.filter(c => State.saved.courses.has(c.id));
+          const container    = document.getElementById('saved-content');
+          if (!container) return;
+
+          if (applications.length === 0 && savedCourses.length === 0) {
+            container.innerHTML = `<div class="empty-state">
+  <div class="empty-icon">🔖</div>
+  <p>No saved items yet. Explore jobs and courses and bookmark the ones you love!</p>
+</div>`;
+            return;
+          }
+
+          // Helper: format date string nicely
+          const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }) : '—';
+
+          let html = '';
+
+          // ── Applied Jobs ─────────────────────────────────────────────────
+          if (applications.length > 0) {
+            const cards = applications.map(a => `
+<div class="applied-card">
+  <div class="applied-card-status">✅ Applied Successfully</div>
+  <h3>${a.jobTitle}</h3>
+  <p class="ac-company">🏢 ${a.company} &nbsp;·&nbsp; 📍 ${a.jobLocation}</p>
+  <dl class="ac-grid">
+    <dt>Applicant</dt><dd>${a.name}</dd>
+    <dt>Email</dt><dd>${a.email}</dd>
+    <dt>Phone</dt><dd>${a.phone}</dd>
+    <dt>Qualification</dt><dd>${a.qualification}</dd>
+    <dt>Skills</dt><dd>${a.skills}</dd>
+    <dt>Pref. Location</dt><dd>${a.preferredLocation}</dd>
+    <dt>Job Type</dt><dd>${a.jobType}</dd>
+    <dt>Requirements</dt><dd>${a.jobRequirements}</dd>
+  </dl>
+  <div class="ac-dates">
+    <span>Start Date: <strong>${fmtDate(a.startDate)}</strong></span>
+    <span>End Date: <strong>${fmtDate(a.endDate)}</strong></span>
+    <span style="margin-left:auto;color:var(--color-text-muted);font-size:0.75rem">Applied ${new Date(a.appliedAt).toLocaleDateString()}</span>
+  </div>
+</div>`).join('');
+            html += `<div class="saved-group"><h2>Applied Jobs</h2><div style="display:grid;gap:12px">${cards}</div></div>`;
+          }
+
+          // ── Saved Courses ─────────────────────────────────────────────────
+          if (savedCourses.length > 0) {
+            html += `<div class="saved-group"><h2>Saved Courses</h2><div class="card-list">${savedCourses.map(c => Render.card(c, 'course')).join('')}</div></div>`;
+          }
+
+          // ── Bookmarked jobs not yet applied ───────────────────────────────
+          const appliedIds = new Set(applications.map(a => a.jobId));
+          const bookmarkedOnly = Data.jobs.filter(j => State.saved.jobs.has(j.id) && !appliedIds.has(j.id));
+          if (bookmarkedOnly.length > 0) {
+            html += `<div class="saved-group"><h2>Saved Jobs</h2><div class="card-list">${bookmarkedOnly.map(j => Render.card(j, 'job')).join('')}</div></div>`;
+          }
+
+          container.innerHTML = html;
+        },
+
+        home() {
+          const featuredJobs    = Data.jobs.filter(j => j.featured);
+          const featuredCourses = Data.courses.filter(c => c.featured);
+          document.getElementById('section-home').innerHTML = `
+<div class="hero">
+  <h1>Welcome to EmpowerHer</h1>
+  <p>Discover jobs and skill-building opportunities designed for women.</p>
+</div>
+<div class="featured-section">
+  <h2>Featured Jobs</h2>
+  <div class="featured-row" id="home-jobs-row">${featuredJobs.map(j => Render.card(j, 'job')).join('')}</div>
+</div>
+<div class="featured-section">
+  <h2>Featured Courses</h2>
+  <div class="featured-row" id="home-courses-row">${featuredCourses.map(c => Render.card(c, 'course')).join('')}</div>
+</div>`;
+        }
+      };
+
+      // ── Filter ────────────────────────────────────────────────────────────
+      const Filter = {
+        apply(type) {
+          const items       = type === 'job' ? Data.jobs : Data.courses;
+          const query       = (type === 'job' ? State.jobSearch : State.courseSearch).toLowerCase();
+          const activeFilter = type === 'job' ? State.jobFilter : State.courseFilter;
+
+          return items.filter(item => {
+            const matchesSearch = !query ||
+              item.title.toLowerCase().includes(query) ||
+              (type === 'job'
+                ? item.company.toLowerCase().includes(query) || item.location.toLowerCase().includes(query)
+                : item.provider.toLowerCase().includes(query) || item.category.toLowerCase().includes(query));
+
+            const matchesFilter = activeFilter === 'All' ||
+              (type === 'job' ? item.type === activeFilter : item.category === activeFilter);
+
+            return matchesSearch && matchesFilter;
+          });
+        }
+      };
+
+      // ── Nav ───────────────────────────────────────────────────────────────
+      const detailView = document.getElementById('detail-view');
+
+      const Nav = {
+        goTo(sectionId) {
+          State.activeSection = sectionId;
+          document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+          const target = document.getElementById('section-' + sectionId);
+          if (target) {
+            target.classList.add('active');
+            target.scrollTop = 0;
+          }
+          document.querySelectorAll('#navbar button').forEach(btn => btn.classList.remove('active'));
+          const activeBtn = document.querySelector(`#navbar button[data-section="${sectionId}"]`);
+          if (activeBtn) activeBtn.classList.add('active');
+          if (sectionId === 'saved') Render.savedSection();
+        },
+
+        openDetail(item, type) {
+          if (!item) return;
+          State.detailItem = item;
+          State.detailType = type;
+          detailView.innerHTML = Render.detail(item, type);
+          detailView.removeAttribute('hidden');
+          detailView.classList.add('open');
+
+          const closeBtn = detailView.querySelector('.detail-close');
+          if (closeBtn) closeBtn.addEventListener('click', () => Nav.closeDetail());
+
+          const bookmarkBtn = detailView.querySelector('.bookmark-btn');
+          if (bookmarkBtn) bookmarkBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            Events.toggleBookmark(bookmarkBtn.dataset.id, bookmarkBtn.dataset.type);
+          });
+
+          // Apply Now button (jobs only)
+          const applyBtn = detailView.querySelector('.apply-now-btn');
+          if (applyBtn) {
+            applyBtn.addEventListener('click', () => {
+              const job = Data.jobs.find(j => j.id === applyBtn.dataset.id);
+              if (job) Apply.open(job);
+            });
+          }
+        },
+
+        closeDetail() {
+          detailView.classList.remove('open');
+          setTimeout(() => {
+            detailView.setAttribute('hidden', '');
+            State.detailItem = null;
+            State.detailType = null;
+          }, 300);
+        }
+      };
+
+      // ── Events ────────────────────────────────────────────────────────────
+      const Events = {
+        toggleBookmark(id, type) {
+          if (type === 'job') {
+            if (State.saved.jobs.has(id)) State.saved.jobs.delete(id);
+            else State.saved.jobs.add(id);
+          } else if (type === 'course') {
+            if (State.saved.courses.has(id)) State.saved.courses.delete(id);
+            else State.saved.courses.add(id);
+          }
+          Storage.save(State.saved);
+
+          // Update all bookmark buttons with matching data-id
+          const isSaved = type === 'job'
+            ? State.saved.jobs.has(id)
+            : State.saved.courses.has(id);
+          const item = type === 'job'
+            ? Data.jobs.find(j => j.id === id)
+            : Data.courses.find(c => c.id === id);
+          const label = item ? `${isSaved ? 'Remove bookmark' : 'Bookmark'} ${item.title}` : '';
+
+          document.querySelectorAll(`.bookmark-btn[data-id="${id}"]`).forEach(btn => {
+            btn.classList.toggle('saved', isSaved);
+            btn.textContent = isSaved ? '★' : '☆';
+            if (label) btn.setAttribute('aria-label', label);
+          });
+
+          // Re-render saved section if currently viewing it
+          if (State.activeSection === 'saved') Render.savedSection();
+        },
+
+        attachCardListeners(container) {
+          container.addEventListener('click', e => {
+            const bookmarkBtn = e.target.closest('.bookmark-btn');
+            if (bookmarkBtn) {
+              e.stopPropagation();
+              Events.toggleBookmark(bookmarkBtn.dataset.id, bookmarkBtn.dataset.type);
+              return;
+            }
+            const card = e.target.closest('.card');
+            if (card) {
+              const { id, type } = card.dataset;
+              const item = type === 'job'
+                ? Data.jobs.find(j => j.id === id)
+                : Data.courses.find(c => c.id === id);
+              if (item) Nav.openDetail(item, type);
+            }
+          });
+        },
+
+        init() {
+          // Nav buttons
+          document.querySelectorAll('#navbar button').forEach(btn => {
+            btn.addEventListener('click', () => Nav.goTo(btn.dataset.section));
+          });
+
+          // Card list delegation — jobs, skills, saved, home rows
+          ['jobs-list', 'skills-list', 'saved-content'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) Events.attachCardListeners(el);
+          });
+
+          // Home featured rows (rendered later, so delegate from section-home)
+          const homeSection = document.getElementById('section-home');
+          if (homeSection) Events.attachCardListeners(homeSection);
+
+          // Search inputs
+          document.getElementById('section-jobs').addEventListener('input', e => {
+            if (e.target.id === 'jobs-search') {
+              State.jobSearch = e.target.value;
+              Render.cardList(Filter.apply('job'), 'job', 'jobs-list');
+            }
+          });
+          document.getElementById('section-skills').addEventListener('input', e => {
+            if (e.target.id === 'skills-search') {
+              State.courseSearch = e.target.value;
+              Render.cardList(Filter.apply('course'), 'course', 'skills-list');
+            }
+          });
+
+          // Filter buttons
+          document.addEventListener('click', e => {
+            const btn = e.target.closest('.filter-btn');
+            if (!btn) return;
+            const filterType  = btn.dataset.filterType;  // 'job' or 'course'
+            const filterValue = btn.dataset.filter;
+
+            if (filterType === 'job') {
+              State.jobFilter = filterValue;
+              document.querySelectorAll('[data-filter-type="job"].filter-btn').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              Render.cardList(Filter.apply('job'), 'job', 'jobs-list');
+            } else if (filterType === 'course') {
+              State.courseFilter = filterValue;
+              document.querySelectorAll('[data-filter-type="course"].filter-btn').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              Render.cardList(Filter.apply('course'), 'course', 'skills-list');
+            }
+          });
+        }
+      };
+
+      // ── Init ──────────────────────────────────────────────────────────────
+      function init() {
+        // 1. Load saved from localStorage
+        const saved = Storage.load();
+        State.saved.jobs    = new Set(saved.jobs);
+        State.saved.courses = new Set(saved.courses);
+
+        // 2. Render home section
+        Render.home();
+
+        // 3. Render jobs section HTML
+        document.getElementById('section-jobs').innerHTML = `
+<div class="section-header">
+  <h2>Jobs</h2>
+  <span id="count-jobs" class="count"></span>
+</div>
+<div class="search-filter">
+  <input type="search" id="jobs-search" placeholder="Search jobs..." aria-label="Search jobs" class="search-input" />
+  <div class="filter-row" role="group" aria-label="Filter by job type">
+    <button class="filter-btn active" data-filter-type="job" data-filter="All">All</button>
+    <button class="filter-btn" data-filter-type="job" data-filter="Full-time">Full-time</button>
+    <button class="filter-btn" data-filter-type="job" data-filter="Part-time">Part-time</button>
+    <button class="filter-btn" data-filter-type="job" data-filter="Remote">Remote</button>
+  </div>
+</div>
+<div id="jobs-list" class="card-list"></div>`;
+
+        // 4. Render skills section HTML
+        document.getElementById('section-skills').innerHTML = `
+<div class="section-header">
+  <h2>Skills &amp; Training</h2>
+  <span id="count-skills" class="count"></span>
+</div>
+<div class="search-filter">
+  <input type="search" id="skills-search" placeholder="Search courses..." aria-label="Search courses" class="search-input" />
+  <div class="filter-row" role="group" aria-label="Filter by category">
+    <button class="filter-btn active" data-filter-type="course" data-filter="All">All</button>
+    <button class="filter-btn" data-filter-type="course" data-filter="Technology">Technology</button>
+    <button class="filter-btn" data-filter-type="course" data-filter="Business">Business</button>
+    <button class="filter-btn" data-filter-type="course" data-filter="Healthcare">Healthcare</button>
+    <button class="filter-btn" data-filter-type="course" data-filter="Creative">Creative</button>
+    <button class="filter-btn" data-filter-type="course" data-filter="Other">Other</button>
+  </div>
+</div>
+<div id="skills-list" class="card-list"></div>`;
+
+        // 5. Render saved section placeholder
+        document.getElementById('section-saved').innerHTML = `<div id="saved-content"></div>`;
+
+        // 6. Render initial card lists
+        Render.cardList(Data.jobs,    'job',    'jobs-list');
+        Render.cardList(Data.courses, 'course', 'skills-list');
+
+        // 7. Init events
+        Events.init();
+
+        // 8. Navigate to home
+        Nav.goTo('home');
+      }
+
+      return { init };
+    })();
+
+    App.init();
+  </script>
+
+</body>
+</html>
